@@ -16,14 +16,16 @@ jobs:
       - run: npm install
       - run: npx cap add android
       - run: sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <application#' android/app/src/main/AndroidManifest.xml
-      - run: |
+      - if: ${{ hashFiles('logo.png') != '' }}
+        run: |
           mkdir -p assets
           convert logo.png -resize 700x700 -background white -gravity center -extent 1024x1024 assets/icon-only.png
           cp assets/icon-only.png assets/icon-foreground.png
           convert -size 1024x1024 xc:white assets/icon-background.png
           convert logo.png -resize 1000x1000 -background white -gravity center -extent 2732x2732 assets/splash.png
           cp assets/splash.png assets/splash-dark.png
-      - run: npx @capacitor/assets@3.0.5 generate --android
+      - if: ${{ hashFiles('logo.png') != '' }}
+        run: npx @capacitor/assets@3.0.5 generate --android
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
